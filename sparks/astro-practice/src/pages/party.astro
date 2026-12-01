@@ -1,6 +1,7 @@
 ---
 // Runs at build time, on my computer or in the GitHub Action, never in the visitor's browser.
 import Base from '../layouts/Base.astro';
+import FitCheck from '../components/FitCheck.svelte';
 
 const names = ['pikachu', 'bulbasaur', 'eevee', 'snorlax'];
 
@@ -20,6 +21,9 @@ async function fetchPokemon(name) {
 }
 
 const party = await Promise.all(names.map(fetchPokemon));
+
+// Only data crosses into the island: names and types, plain strings and arrays.
+const partyTypes = party.map((member) => ({ name: member.name, types: member.types }));
 ---
 
 <Base title="My party" current="party/">
@@ -36,6 +40,16 @@ const party = await Promise.all(names.map(fetchPokemon));
       ))
     }
   </ul>
+
+  <section aria-labelledby="fit-heading">
+    <h2 id="fit-heading">Would it fit?</h2>
+    <p>
+      Thinking of a fifth member? Type its name to see whether it brings a type the party doesn't
+      have yet. The lookup asks PokéAPI from your browser, so it needs JavaScript; the party above
+      doesn't.
+    </p>
+    <FitCheck party={partyTypes} client:visible />
+  </section>
 </Base>
 
 <style>
@@ -52,7 +66,7 @@ const party = await Promise.all(names.map(fetchPokemon));
     border-radius: 0.5rem;
     text-align: center;
   }
-  h2 {
+  .party h2 {
     margin: 0;
     text-transform: capitalize;
   }

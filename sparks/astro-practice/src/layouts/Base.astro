@@ -1,5 +1,6 @@
 ---
 // The one layout: every page passes its title and its own path, and its content goes in <slot />.
+import { ClientRouter } from 'astro:transitions';
 import { url } from '../lib/url.js';
 
 const { title, current } = Astro.props;
@@ -17,6 +18,8 @@ const links = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
     <title>{title} · Practice Trainer</title>
+    <!-- Page changes fade instead of flashing; Astro turns this off for Reduce motion. -->
+    <ClientRouter />
     <style is:global>
       :root {
         color-scheme: light dark;
@@ -38,6 +41,15 @@ const links = [
       nav a[aria-current='page'] {
         font-weight: bold;
         text-decoration-thickness: 3px;
+      }
+      /* With no transition: directives on a page, Astro doesn't add its own reduced-motion
+         rule, so the page fade is the browser's default. This stops it for Reduce motion. */
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+          animation: none !important;
+        }
       }
     </style>
   </head>
